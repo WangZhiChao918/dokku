@@ -56,6 +56,9 @@ cmd-checks-report-single() {
       "--checks-computed-wait-to-retire: $(fn-checks-computed-wait-to-retire "$APP")"
       "--checks-global-wait-to-retire: $(fn-checks-global-wait-to-retire "$APP")"
       "--checks-wait-to-retire: $(fn-checks-wait-to-retire "$APP")"
+      "--checks-static-site-path: $(fn-checks-static-site-path "$APP")"
+      "--checks-static-site-expected-status: $(fn-checks-static-site-expected-status-raw "$APP")"
+      "--checks-static-site-timeout: $(fn-checks-static-site-timeout-raw "$APP")"
     )
   fi
 
@@ -134,4 +137,46 @@ fn-checks-wait-to-retire() {
   declare APP="$1"
 
   fn-plugin-property-get-default "checks" "$APP" "wait-to-retire" ""
+}
+
+fn-checks-static-site-path() {
+  declare APP="$1"
+
+  fn-plugin-property-get-default "checks" "$APP" "static-site-path" ""
+}
+
+fn-checks-static-site-expected-status() {
+  declare APP="$1"
+
+  fn-plugin-property-get-default "checks" "$APP" "static-site-expected-status" "200"
+}
+
+fn-checks-static-site-expected-status-raw() {
+  declare APP="$1"
+
+  fn-plugin-property-get-default "checks" "$APP" "static-site-expected-status" ""
+}
+
+fn-checks-static-site-timeout() {
+  declare APP="$1"
+
+  fn-plugin-property-get-default "checks" "$APP" "static-site-timeout" "5"
+}
+
+fn-checks-static-site-timeout-raw() {
+  declare APP="$1"
+
+  fn-plugin-property-get-default "checks" "$APP" "static-site-timeout" ""
+}
+
+fn-checks-static-site-enabled() {
+  declare APP="$1"
+
+  local path
+  path="$(fn-checks-static-site-path "$APP")"
+  if [[ -n "$path" ]]; then
+    echo "true"
+  else
+    echo "false"
+  fi
 }

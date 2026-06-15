@@ -9,13 +9,13 @@ cmd-checks-set() {
   declare cmd="checks:set"
   [[ "$1" == "$cmd" ]] && shift 1
   declare APP="$1" KEY="$2" VALUE="$3"
-  local VALID_KEYS=("wait-to-retire")
+  local VALID_KEYS=("wait-to-retire" "static-site-path" "static-site-expected-status" "static-site-timeout")
   [[ "$APP" == "--global" ]] || verify_app_name "$APP"
 
   [[ -z "$KEY" ]] && dokku_log_fail "No key specified"
 
   if ! fn-in-array "$KEY" "${VALID_KEYS[@]}"; then
-    dokku_log_fail "Invalid key specified, valid keys include: wait-to-retire"
+    dokku_log_fail "Invalid key specified, valid keys include: wait-to-retire, static-site-path, static-site-expected-status, static-site-timeout"
   fi
 
   if [[ -n "$VALUE" ]]; then

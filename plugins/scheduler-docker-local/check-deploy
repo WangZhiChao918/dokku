@@ -122,6 +122,16 @@ trigger-scheduler-docker-local-check-deploy() {
   content="$(docker-container-healthchecker add "$DOKKU_APP_CONTAINER_TYPE" --app-json "$TMP_APP_JSON_OUTPUT" --if-empty --pretty --uptime "$DOKKU_DEFAULT_CHECKS_WAIT")"
   echo "$content" >"$TMP_APP_JSON_OUTPUT"
 
+  local STATIC_SITE_PATH="$(fn-plugin-property-get-default "checks" "$APP" "static-site-path" "")"
+  if [[ -n "$STATIC_SITE_PATH" ]]; then
+    local STATIC_SITE_TIMEOUT STATIC_SITE_STATUS
+    STATIC_SITE_TIMEOUT="$(fn-plugin-property-get-default "checks" "$APP" "static-site-timeout" "5")"
+    STATIC_SITE_STATUS="$(fn-plugin-property-get-default "checks" "$APP" "static-site-expected-status" "200")"
+    dokku_log_info2_quiet "Injecting static-site healthcheck: path=$STATIC_SITE_PATH expected-status=$STATIC_SITE_STATUS timeout=$STATIC_SITE_TIMEOUT"
+    content="$(docker-container-healthchecker add "$DOKKU_APP_CONTAINER_TYPE" --app-json "$TMP_APP_JSON_OUTPUT" --name "static-site-check" --path "$STATIC_SITE_PATH" --timeout "$STATIC_SITE_TIMEOUT" --type startup --pretty)"
+    echo "$content" >"$TMP_APP_JSON_OUTPUT"
+  fi
+
   local FAILEDCHECKS=0
   local SSL="$DOKKU_ROOT/$APP/tls"
   declare -a ARG_ARRAY

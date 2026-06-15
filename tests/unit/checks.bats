@@ -374,3 +374,189 @@ teardown() {
   assert_output_contains "Failure in name='port listening check': container listening on expected IPv4 interface with an unexpected port: expected=5000 actual=5001"
   assert_output_contains "Running healthcheck name='port listening check' attempts=3 port=5000 retries=2 timeout=5 type='listening' wait=5"
 }
+
+@test "(checks) checks:set static-site-path" {
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-path /"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "/"
+
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-expected-status 200"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-expected-status"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "200"
+
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-timeout 10"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-timeout"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "10"
+}
+
+@test "(checks) checks:set static-site-path custom path" {
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-path /index.html"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "/index.html"
+}
+
+@test "(checks) checks:set static-site-path unset" {
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-path /"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "/"
+
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output ""
+
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-expected-status"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-expected-status"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output ""
+
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-timeout"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-timeout"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output ""
+}
+
+@test "(checks) checks:report static-site in full report" {
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-path /healthz"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-expected-status 200"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-timeout 7"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output_contains "checks information"
+  assert_output_contains "Static site path"
+  assert_output_contains "/healthz"
+  assert_output_contains "Static site expected status"
+  assert_output_contains "200"
+  assert_output_contains "Static site timeout"
+  assert_output_contains "7"
+}
+
+@test "(checks) static-site preset does not affect existing checks behavior" {
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-path /"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:disable $TEST_APP"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-disabled-list"
+  echo "output: $output"
+  echo "status: $status"
+  assert_output "_all_"
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "/"
+
+  run /bin/bash -c "dokku checks:enable $TEST_APP"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-disabled-list"
+  echo "output: $output"
+  echo "status: $status"
+  assert_output "none"
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "/"
+
+  run /bin/bash -c "dokku checks:skip $TEST_APP"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-skipped-list"
+  echo "output: $output"
+  echo "status: $status"
+  assert_output "_all_"
+
+  run /bin/bash -c "dokku checks:report $TEST_APP --checks-static-site-path"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output "/"
+}
+
+@test "(checks) checks:set rejects invalid static-site keys" {
+  run /bin/bash -c "dokku checks:set $TEST_APP static-site-invalid value"
+  echo "output: $output"
+  echo "status: $status"
+  assert_failure
+  assert_output_contains "Invalid key specified"
+}

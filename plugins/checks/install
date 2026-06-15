@@ -70,6 +70,9 @@ trigger-checks-install() {
   "$PLUGIN_CORE_AVAILABLE_PATH/common/prop" migrate-config-to-property checks timeout DOKKU_CHECKS_TIMEOUT --global-config-var DOKKU_CHECKS_TIMEOUT
   "$PLUGIN_CORE_AVAILABLE_PATH/common/prop" migrate-config-to-property checks attempts DOKKU_CHECKS_ATTEMPTS --global-config-var DOKKU_CHECKS_ATTEMPTS
   "$PLUGIN_CORE_AVAILABLE_PATH/common/prop" migrate-config-to-property checks default-wait DOKKU_DEFAULT_CHECKS_WAIT --global-config-var DOKKU_DEFAULT_CHECKS_WAIT
+  "$PLUGIN_CORE_AVAILABLE_PATH/common/prop" migrate-config-to-property checks static-site-path DOKKU_CHECKS_STATIC_SITE_PATH
+  "$PLUGIN_CORE_AVAILABLE_PATH/common/prop" migrate-config-to-property checks static-site-expected-status DOKKU_CHECKS_STATIC_SITE_EXPECTED_STATUS
+  "$PLUGIN_CORE_AVAILABLE_PATH/common/prop" migrate-config-to-property checks static-site-timeout DOKKU_CHECKS_STATIC_SITE_TIMEOUT
 }
 
 trigger-checks-install "$@"

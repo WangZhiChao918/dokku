@@ -54,6 +54,37 @@ The following settings may also be specified in the `app.json` file, though are 
 - `timeout`: (default: `30`) Wait this many seconds for each response before marking it as a failure. Set via `dokku checks:set <app> timeout <value>`.
 - `attempts`: (default: `5`) Number of retries for to run for a specific check before marking it as a failure. Set via `dokku checks:set <app> attempts <value>`.
 
+### Static-site healthcheck preset
+
+> [!IMPORTANT]
+> New as of 0.39.0
+
+Static frontend applications (SPAs, plain HTML sites served by nginx) typically only need a simple HTTP GET check to verify they are serving content. The static-site preset provides a quick way to enable such a healthcheck without manually crafting an `app.json` healthcheck entry.
+
+To enable the preset, set the `static-site-path` property:
+
+```shell
+dokku checks:set my-app static-site-path /
+```
+
+This injects a `startup` healthcheck that performs an HTTP GET against the specified path and expects a 2xx response. The following properties control the preset:
+
+- `static-site-path`: (default: `""` - disabled) The URL path to check. Setting this enables the preset. Examples: `/`, `/index.html`, `/assets/health.txt`.
+- `static-site-expected-status`: (default: `200`) The expected HTTP status code.
+- `static-site-timeout`: (default: `5`) Number of seconds to wait for each check response before marking it as a failure.
+
+```shell
+# Check a specific asset with a longer timeout
+dokku checks:set my-app static-site-path /index.html
+dokku checks:set my-app static-site-timeout 10
+```
+
+To disable the preset, unset the `static-site-path`:
+
+```shell
+dokku checks:set my-app static-site-path
+```
+
 ## Skipping and Disabling Checks
 
 > Note that `checks:disable` will now (as of 0.6.0) cause downtime for that process-type during deployments. Previously, it acted as `checks:skip` currently does.
@@ -273,3 +304,6 @@ Invalid container id specified (APP.web.3)
 | Property | Scope | Default | Report flags | Description |
 |---|---|---|---|---|
 | `wait-to-retire` | app + global | `60` | `--checks-wait-to-retire`, `--checks-global-wait-to-retire`, `--checks-computed-wait-to-retire` | Seconds to wait between deploying the new container and stopping the old one |
+| `static-site-path` | app | `""` (disabled) | `--checks-static-site-path` | URL path for the static-site healthcheck preset. Setting this enables the preset |
+| `static-site-expected-status` | app | `200` | `--checks-static-site-expected-status` | Expected HTTP status code for the static-site healthcheck |
+| `static-site-timeout` | app | `5` | `--checks-static-site-timeout` | Timeout in seconds for the static-site healthcheck |
