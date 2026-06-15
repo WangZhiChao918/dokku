@@ -24,6 +24,7 @@ a chance of keeping on top of things.
     - [Submitting Changes](#submitting-changes)
     - [When will my change be merged?](#when-will-my-change-be-merged)
     - [Running tests locally](#running-tests-locally)
+    - [Previewing documentation locally](#previewing-documentation-locally)
 - [Additional Resources](#additional-resources)
 
 ## Reporting security issues
@@ -128,6 +129,32 @@ requests:
 
 Please read the [testing docs](https://dokku.com/docs/development/testing/),
 which contains test setup information as well as tips for running tests.
+
+### Previewing documentation locally
+
+The Dokku documentation is built with [MkDocs](https://www.mkdocs.org/) and
+[MkDocs Material](https://squidfunk.github.io/mkdocs-material/). To preview
+changes locally you need [Docker](https://docs.docker.com/get-docker/).
+
+```shell
+make docs-preview
+```
+
+This command builds the docs image (on first run) and starts a live-reloading
+preview server at [http://localhost:3487](http://localhost:3487).
+
+To stop the server press `Ctrl+C`. You can also stop a running preview from
+another terminal:
+
+```shell
+make docs-preview-stop
+```
+
+To use a non-default port, set `DOCS_PREVIEW_PORT`:
+
+```shell
+DOCS_PREVIEW_PORT=8000 make docs-preview
+```
 
 ## Additional Resources
 
