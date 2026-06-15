@@ -635,6 +635,48 @@ fn-nginx-global-x-forwarded-ssl() {
   fn-get-property --app "$APP" --global "x-forwarded-ssl"
 }
 
+fn-nginx-security-headers() {
+  declare desc="get the configured security-headers value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" "security-headers"
+}
+
+fn-nginx-computed-security-headers() {
+  declare desc="get the computed security-headers value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --computed "security-headers"
+}
+
+fn-nginx-global-security-headers() {
+  declare desc="get the global security-headers value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --global "security-headers"
+}
+
+fn-nginx-security-headers-custom() {
+  declare desc="get the configured security-headers-custom value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" "security-headers-custom"
+}
+
+fn-nginx-computed-security-headers-custom() {
+  declare desc="get the computed security-headers-custom value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --computed "security-headers-custom"
+}
+
+fn-nginx-global-security-headers-custom() {
+  declare desc="get the global security-headers-custom value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --global "security-headers-custom"
+}
+
 fn-nginx-vhosts-manage-hsts() {
   declare APP="$1" SSL_ENABLED="$2"
   local HSTS="$(fn-nginx-computed-hsts "$APP")"
@@ -674,6 +716,48 @@ fn-nginx-vhosts-manage-hsts() {
 
   mkdir -p "$DOKKU_ROOT/$APP/nginx.conf.d"
   sigil -f "$HSTS_TEMPLATE" HSTS_HEADERS="$HSTS_HEADERS" | cat -s >"$NGINX_HSTS_CONF"
+}
+
+fn-nginx-vhosts-manage-security-headers() {
+  declare APP="$1"
+  local SECURITY_HEADERS="$(fn-nginx-computed-security-headers "$APP")"
+  local SECURITY_HEADERS_CUSTOM="$(fn-nginx-computed-security-headers-custom "$APP")"
+  local NGINX_SECURITY_CONF="$DOKKU_ROOT/$APP/nginx.conf.d/security-headers.conf"
+  local SECURITY_TEMPLATE="$PLUGIN_AVAILABLE_PATH/nginx-vhosts/templates/security-headers.conf.sigil"
+  local NGINX_TEMPLATE_SOURCE="built-in"
+
+  CUSTOM_SECURITY_TEMPLATE="$(plugn trigger nginx-app-template-source "$APP" "security-headers-config")"
+  if [[ -n "$CUSTOM_SECURITY_TEMPLATE" ]]; then
+    NGINX_TEMPLATE_SOURCE="plugin-supplied"
+    SECURITY_TEMPLATE="$CUSTOM_SECURITY_TEMPLATE"
+  fi
+
+  if [[ "$SECURITY_HEADERS" == "false" ]] || [[ -z "$SECURITY_HEADERS" ]]; then
+    rm -f "$NGINX_SECURITY_CONF"
+    return
+  fi
+
+  if [[ -n "$SECURITY_HEADERS_CUSTOM" ]] && [[ -f "$SECURITY_HEADERS_CUSTOM" ]]; then
+    NGINX_TEMPLATE_SOURCE="user-supplied"
+    SECURITY_TEMPLATE="$SECURITY_HEADERS_CUSTOM"
+  fi
+
+  dokku_log_verbose_quiet "Enabling security headers (using $NGINX_TEMPLATE_SOURCE template)"
+
+  local X_FRAME_OPTIONS="SAMEORIGIN"
+  local X_CONTENT_TYPE_OPTIONS="nosniff"
+  local REFERRER_POLICY="strict-origin-when-cross-origin"
+  local X_XSS_PROTECTION="1; mode=block"
+  local PERMISSIONS_POLICY=""
+
+  mkdir -p "$DOKKU_ROOT/$APP/nginx.conf.d"
+  sigil -f "$SECURITY_TEMPLATE" \
+    SECURITY_HEADERS_X_FRAME_OPTIONS="$X_FRAME_OPTIONS" \
+    SECURITY_HEADERS_X_CONTENT_TYPE_OPTIONS="$X_CONTENT_TYPE_OPTIONS" \
+    SECURITY_HEADERS_REFERRER_POLICY="$REFERRER_POLICY" \
+    SECURITY_HEADERS_X_XSS_PROTECTION="$X_XSS_PROTECTION" \
+    SECURITY_HEADERS_PERMISSIONS_POLICY="$PERMISSIONS_POLICY" \
+    | cat -s >"$NGINX_SECURITY_CONF"
 }
 
 fn-nginx-vhosts-uses-openresty() {

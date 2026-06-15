@@ -637,3 +637,41 @@ func ComputedProxyKeepalive(appName string) string {
 func GlobalProxyKeepalive() string {
 	return common.PropertyGet("nginx", "--global", "proxy-keepalive")
 }
+
+func AppSecurityHeaders(appName string) string {
+	return common.PropertyGet("nginx", appName, "security-headers")
+}
+
+func ComputedSecurityHeaders(appName string) string {
+	appValue := AppSecurityHeaders(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	value := GlobalSecurityHeaders()
+	if value == "" {
+		value = "false"
+	}
+	return value
+}
+
+func GlobalSecurityHeaders() string {
+	return common.PropertyGet("nginx", "--global", "security-headers")
+}
+
+func AppSecurityHeadersCustom(appName string) string {
+	return common.PropertyGet("nginx", appName, "security-headers-custom")
+}
+
+func ComputedSecurityHeadersCustom(appName string) string {
+	appValue := AppSecurityHeadersCustom(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	return GlobalSecurityHeadersCustom()
+}
+
+func GlobalSecurityHeadersCustom() string {
+	return common.PropertyGet("nginx", "--global", "security-headers-custom")
+}

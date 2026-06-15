@@ -555,6 +555,7 @@ nginx_build_config() {
 
       if [[ "$IS_DEPLOYED_WITH_LISTENERS" == "true" ]]; then
         fn-nginx-vhosts-manage-hsts "$APP" "$SSL_INUSE"
+        fn-nginx-vhosts-manage-security-headers "$APP"
       fi
 
       plugn trigger nginx-pre-reload "$APP" "$DOKKU_APP_LISTEN_PORT" "$DOKKU_APP_LISTEN_IP"
@@ -574,5 +575,6 @@ nginx_build_config() {
         validate_nginx && restart_nginx >/dev/null
       fi
     fi
+    rm -f "$DOKKU_ROOT/$APP/nginx.conf.d/security-headers.conf"
   fi
 }

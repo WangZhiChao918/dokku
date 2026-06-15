@@ -142,6 +142,12 @@ cmd-nginx-report-single() {
     "--nginx-x-forwarded-ssl: $(fn-nginx-x-forwarded-ssl "$APP")"
     "--nginx-computed-x-forwarded-ssl: $(fn-nginx-computed-x-forwarded-ssl "$APP")"
     "--nginx-global-x-forwarded-ssl: $(fn-nginx-global-x-forwarded-ssl "$APP")"
+    "--nginx-security-headers: $(fn-nginx-security-headers "$APP")"
+    "--nginx-computed-security-headers: $(fn-nginx-computed-security-headers "$APP")"
+    "--nginx-global-security-headers: $(fn-nginx-global-security-headers "$APP")"
+    "--nginx-security-headers-custom: $(fn-nginx-security-headers-custom "$APP")"
+    "--nginx-computed-security-headers-custom: $(fn-nginx-computed-security-headers-custom "$APP")"
+    "--nginx-global-security-headers-custom: $(fn-nginx-global-security-headers-custom "$APP")"
   )
 
   if [[ "$APP" == "--global" ]]; then

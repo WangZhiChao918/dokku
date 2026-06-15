@@ -107,3 +107,8 @@ assert_nginx_property_set_get() {
   assert_nginx_property_set_get "nginx-conf-sigil-path" "custom.sigil" "global.sigil"
   assert_nginx_property_set_get "nginx-service-command" "/usr/sbin/nginx-app" "/usr/sbin/nginx-global"
 }
+
+@test "(nginx:report) security-headers properties raw/global/computed" {
+  assert_nginx_property_set_get "security-headers" "true" "false"
+  assert_nginx_property_set_get "security-headers-custom" "/app/security.sigil" "/global/security.sigil"
+}

@@ -97,6 +97,10 @@ func appValue(appName string, property string) string {
 		value = nginx_vhosts.AppXForwardedProtoValue(appName)
 	case "x-forwarded-ssl":
 		value = nginx_vhosts.AppXForwardedSSL(appName)
+	case "security-headers":
+		value = nginx_vhosts.AppSecurityHeaders(appName)
+	case "security-headers-custom":
+		value = nginx_vhosts.AppSecurityHeadersCustom(appName)
 	}
 
 	return value
@@ -167,6 +171,10 @@ func computedValue(appName string, property string) string {
 		value = nginx_vhosts.ComputedXForwardedProtoValue(appName)
 	case "x-forwarded-ssl":
 		value = nginx_vhosts.ComputedXForwardedSSL(appName)
+	case "security-headers":
+		value = nginx_vhosts.ComputedSecurityHeaders(appName)
+	case "security-headers-custom":
+		value = nginx_vhosts.ComputedSecurityHeadersCustom(appName)
 	}
 
 	return value
@@ -237,6 +245,10 @@ func globalValue(appName string, property string) string {
 		value = nginx_vhosts.GlobalXForwardedProtoValue()
 	case "x-forwarded-ssl":
 		value = nginx_vhosts.GlobalXForwardedSSL()
+	case "security-headers":
+		value = nginx_vhosts.GlobalSecurityHeaders()
+	case "security-headers-custom":
+		value = nginx_vhosts.GlobalSecurityHeadersCustom()
 	}
 
 	return value

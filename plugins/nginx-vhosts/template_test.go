@@ -289,3 +289,69 @@ func TestTemplate_NginxConfDIncludeAlways(t *testing.T) {
 		})
 	}
 }
+
+func securityHeadersTemplatePath(t *testing.T) string {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("runtime.Caller failed")
+	}
+	return filepath.Join(filepath.Dir(file), "templates", "security-headers.conf.sigil")
+}
+
+func renderSecurityHeadersTemplate(t *testing.T, vars map[string]interface{}) string {
+	t.Helper()
+	data, err := os.ReadFile(securityHeadersTemplatePath(t))
+	if err != nil {
+		t.Fatalf("read template: %v", err)
+	}
+	buf, err := sigil.Execute(data, vars, "security-headers.conf.sigil")
+	if err != nil {
+		t.Fatalf("sigil.Execute: %v", err)
+	}
+	return buf.String()
+}
+
+func TestSecurityHeadersTemplate_DefaultValues(t *testing.T) {
+	vars := map[string]interface{}{
+		"SECURITY_HEADERS_X_FRAME_OPTIONS":         "SAMEORIGIN",
+		"SECURITY_HEADERS_X_CONTENT_TYPE_OPTIONS":  "nosniff",
+		"SECURITY_HEADERS_REFERRER_POLICY":         "strict-origin-when-cross-origin",
+		"SECURITY_HEADERS_X_XSS_PROTECTION":        "1; mode=block",
+		"SECURITY_HEADERS_PERMISSIONS_POLICY":      "",
+	}
+	out := renderSecurityHeadersTemplate(t, vars)
+	mustContain(t, out, `add_header X-Frame-Options "SAMEORIGIN" always;`)
+	mustContain(t, out, `add_header X-Content-Type-Options "nosniff" always;`)
+	mustContain(t, out, `add_header Referrer-Policy "strict-origin-when-cross-origin" always;`)
+	mustContain(t, out, `add_header X-XSS-Protection "1; mode=block" always;`)
+	mustNotContain(t, out, "Permissions-Policy")
+}
+
+func TestSecurityHeadersTemplate_WithPermissionsPolicy(t *testing.T) {
+	vars := map[string]interface{}{
+		"SECURITY_HEADERS_X_FRAME_OPTIONS":         "DENY",
+		"SECURITY_HEADERS_X_CONTENT_TYPE_OPTIONS":  "nosniff",
+		"SECURITY_HEADERS_REFERRER_POLICY":         "no-referrer",
+		"SECURITY_HEADERS_X_XSS_PROTECTION":        "0",
+		"SECURITY_HEADERS_PERMISSIONS_POLICY":      "camera=(), microphone=()",
+	}
+	out := renderSecurityHeadersTemplate(t, vars)
+	mustContain(t, out, `add_header X-Frame-Options "DENY" always;`)
+	mustContain(t, out, `add_header Permissions-Policy "camera=(), microphone=()" always;`)
+}
+
+func TestSecurityHeadersTemplate_EmptyValuesOmitted(t *testing.T) {
+	vars := map[string]interface{}{
+		"SECURITY_HEADERS_X_FRAME_OPTIONS":         "",
+		"SECURITY_HEADERS_X_CONTENT_TYPE_OPTIONS":  "nosniff",
+		"SECURITY_HEADERS_REFERRER_POLICY":         "",
+		"SECURITY_HEADERS_X_XSS_PROTECTION":        "",
+		"SECURITY_HEADERS_PERMISSIONS_POLICY":      "",
+	}
+	out := renderSecurityHeadersTemplate(t, vars)
+	mustNotContain(t, out, "X-Frame-Options")
+	mustContain(t, out, `add_header X-Content-Type-Options "nosniff" always;`)
+	mustNotContain(t, out, "Referrer-Policy")
+	mustNotContain(t, out, "X-XSS-Protection")
+}

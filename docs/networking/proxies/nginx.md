@@ -455,6 +455,8 @@ Changing these value globally or on a per-app basis will require rebuilding the 
 | proxy-keepalive           | empty (disabled)                      | integer | Number of idle keepalive connections to upstream servers (disabled by default)      |
 | proxy-read-timeout        | `60s`                                 | string  | Timeout (with units) for reading response from your backend server                  |
 | proxy-send-timeout        | `60s`                                 | string  | Timeout (with units) for transmitting a request to your backend server              |
+| security-headers          | `false`                               | boolean | Enables or disables default security response headers for the application            |
+| security-headers-custom   | empty string                          | string  | Path to a custom sigil template file for security headers (overrides the built-in)  |
 | send-timeout              | `60s`                                 | string  | Timeout (with units) for transmitting a response to your the client                 |
 | underscore-in-headers     | `off`                                 | string  | Enables or disables the use of underscores in client request header fields.         |
 | x-forwarded-for-value     | `$remote_addr`                        | string  | Used for specifying the header value to set for the `X-Forwarded-For` header        |
@@ -487,6 +489,81 @@ Properties:
 - `hsts-preload`
 
 If SSL certificates are present, HSTS will be automatically enabled.
+
+#### Security Response Headers
+
+> [!IMPORTANT]
+> New as of 0.39.0
+
+Properties:
+
+- `security-headers`
+- `security-headers-custom`
+
+Dokku can inject a standard set of security response headers into every HTTP response for an application. When enabled, the following headers are added with the `always` flag:
+
+| Header                  | Default Value                        | Purpose                                                                 |
+| ----------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| `X-Frame-Options`       | `SAMEORIGIN`                         | Prevents the page from being embedded in iframes on other domains       |
+| `X-Content-Type-Options`| `nosniff`                            | Prevents MIME-type sniffing by browsers                                 |
+| `Referrer-Policy`       | `strict-origin-when-cross-origin`    | Controls how much referrer information is included with requests        |
+| `X-XSS-Protection`      | `1; mode=block`                      | Enables the browser's built-in XSS filter (legacy, but still useful)   |
+
+The `Permissions-Policy` header is available in the template but empty by default, as its value is application-specific.
+
+To enable default security headers for an app:
+
+```shell
+dokku nginx:set node-js-app security-headers true
+```
+
+To enable globally for all apps:
+
+```shell
+dokku nginx:set --global security-headers true
+```
+
+After changing this value, rebuild the nginx config:
+
+```shell
+dokku proxy:build-config node-js-app
+```
+
+##### Custom security headers template
+
+To use a custom sigil template instead of the built-in defaults, set the `security-headers-custom` property to the path of your template file:
+
+```shell
+dokku nginx:set node-js-app security-headers-custom /path/to/custom-security.conf.sigil
+```
+
+The custom template has access to the following sigil variables:
+
+| Variable                                | Default Value                        |
+| --------------------------------------- | ------------------------------------ |
+| `SECURITY_HEADERS_X_FRAME_OPTIONS`      | `SAMEORIGIN`                         |
+| `SECURITY_HEADERS_X_CONTENT_TYPE_OPTIONS` | `nosniff`                          |
+| `SECURITY_HEADERS_REFERRER_POLICY`      | `strict-origin-when-cross-origin`    |
+| `SECURITY_HEADERS_X_XSS_PROTECTION`     | `1; mode=block`                    |
+| `SECURITY_HEADERS_PERMISSIONS_POLICY`   | empty                                |
+
+Example custom template (`custom-security.conf.sigil`):
+
+```nginx
+{{ if $.SECURITY_HEADERS_X_FRAME_OPTIONS }}add_header X-Frame-Options "{{ $.SECURITY_HEADERS_X_FRAME_OPTIONS }}" always;
+{{ end }}{{ if $.SECURITY_HEADERS_X_CONTENT_TYPE_OPTIONS }}add_header X-Content-Type-Options "{{ $.SECURITY_HEADERS_X_CONTENT_TYPE_OPTIONS }}" always;
+{{ end }}add_header Content-Security-Policy "default-src 'self'" always;
+add_header Permissions-Policy "camera=(), microphone=()" always;
+```
+
+Plugins may also supply a custom template via the `nginx-app-template-source` trigger with the `security-headers-config` argument.
+
+To disable security headers:
+
+```shell
+dokku nginx:set node-js-app security-headers false
+dokku proxy:build-config node-js-app
+```
 
 #### Running behind another proxy — configuring `X-Forwarded-*` headers
 
@@ -654,6 +731,8 @@ All nginx-vhosts properties are settable at both the app and global scope.
 | `proxy-keepalive` | app + global | none | `--nginx-proxy-keepalive`, `--nginx-global-proxy-keepalive`, `--nginx-computed-proxy-keepalive` | Number of idle keep-alive connections to upstream servers held open per worker |
 | `proxy-read-timeout` | app + global | `60s` | `--nginx-proxy-read-timeout`, `--nginx-global-proxy-read-timeout`, `--nginx-computed-proxy-read-timeout` | Time to read a response from the upstream |
 | `proxy-send-timeout` | app + global | `60s` | `--nginx-proxy-send-timeout`, `--nginx-global-proxy-send-timeout`, `--nginx-computed-proxy-send-timeout` | Time to transmit a request to the upstream |
+| `security-headers` | app + global | `false` | `--nginx-security-headers`, `--nginx-global-security-headers`, `--nginx-computed-security-headers` | When `true`, injects default security response headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, X-XSS-Protection) into all responses |
+| `security-headers-custom` | app + global | none | `--nginx-security-headers-custom`, `--nginx-global-security-headers-custom`, `--nginx-computed-security-headers-custom` | Path to a custom sigil template used instead of the built-in security headers template |
 | `send-timeout` | app + global | `60s` | `--nginx-send-timeout`, `--nginx-global-send-timeout`, `--nginx-computed-send-timeout` | Time between two successive write operations to the client |
 | `underscore-in-headers` | app + global | `off` | `--nginx-underscore-in-headers`, `--nginx-global-underscore-in-headers`, `--nginx-computed-underscore-in-headers` | Whether to allow underscores in client request header field names |
 | `x-forwarded-for-value` | app + global | `$remote_addr` | `--nginx-x-forwarded-for-value`, `--nginx-global-x-forwarded-for-value`, `--nginx-computed-x-forwarded-for-value` | Value used for the `X-Forwarded-For` header |
