@@ -1,0 +1,6 @@
+node_modules
+static/.tmp
+.sass-cache
+.bundle
+.DS_Store
+templates/content.html
