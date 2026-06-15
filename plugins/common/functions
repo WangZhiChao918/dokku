@@ -689,6 +689,12 @@ release_and_deploy() {
       if [[ "$exit_code" -eq 0 ]]; then
         dokku_log_info2 "Application deployed:"
         plugn trigger domains-urls "$APP" urls | sed "s/^/       /"
+
+        if [[ "$DOKKU_DEPLOY_SUMMARY" == "true" ]]; then
+          source "$PLUGIN_CORE_AVAILABLE_PATH/common/deploy-summary"
+          dokku_log_info1 "Deploy summary for $APP:"
+          print_deploy_summary "$APP"
+        fi
       fi
     elif [[ "$exit_code" -eq 0 ]]; then
       dokku_log_info1 "Skipping deployment"

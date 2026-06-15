@@ -18,6 +18,7 @@ fn-help-content() {
   declare desc="return help content"
   cat <<help_content
     cleanup [<app>], Cleans up exited/dead Docker containers and removes dangling images
+    deploy-summary <app>, Print a post-deploy summary for an application
     url <app>, Show the first URL for an application (compatibility)
     urls <app>, Show all URLs for an application
     version , Print dokku's version

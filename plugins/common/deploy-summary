@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# deploy-summary — print a post-deploy summary for an application
+#
+# Usage:
+#   print_deploy_summary <app>
+#
+# Displays:
+#   - Application URL(s)
+#   - Deploy source (git, image, archive, ...)
+#   - Builder type (herokuish, dockerfile, pack, ...)
+#   - Image tag
+#   - Proxy type (nginx, caddy, haproxy, ...)
+#
+# The summary is intended for front-end / operations teams that need a
+# quick overview after each deploy without running extra commands.
+
+print_deploy_summary() {
+  declare desc="print a post-deploy summary for the given app"
+  declare APP="$1"
+
+  if [[ -z "$APP" ]]; then
+    dokku_log_fail "APP argument is required for deploy summary"
+  fi
+
+  verify_app_name "$APP"
+
+  # ── Application URL(s) ─────────────────────────────────────────────────────
+  local APP_URLS
+  APP_URLS="$(plugn trigger domains-urls "$APP" urls 2>/dev/null || true)"
+  if [[ -n "$APP_URLS" ]]; then
+    dokku_log_info2 "App URL(s):"
+    echo "$APP_URLS" | sed "s/^/       /"
+  else
+    dokku_log_warn "No application URLs reported"
+  fi
+
+  # ── Deploy source ───────────────────────────────────────────────────────────
+  # DOKKU_BUILD_SOURCE is exported by dokku_setup_build_capture() during the
+  # build/release cycle.  Fall back to "unknown" when not available.
+  local DEPLOY_SOURCE="${DOKKU_BUILD_SOURCE:-unknown}"
+  dokku_log_info2 "Deploy source: $DEPLOY_SOURCE"
+
+  # ── Builder type ────────────────────────────────────────────────────────────
+  # get_image_builder_type inspects the Docker image label; fall back to the
+  # detected builder property if the image is not yet available.
+  local BUILDER_TYPE=""
+  local IMAGE
+  IMAGE="$(get_app_image_name "$APP" 2>/dev/null || true)"
+  if [[ -n "$IMAGE" ]]; then
+    BUILDER_TYPE="$(get_image_builder_type "$IMAGE" "$APP" 2>/dev/null || true)"
+  fi
+  if [[ -z "$BUILDER_TYPE" ]]; then
+    BUILDER_TYPE="$(fn-plugin-property-get-default "builder" "$APP" "detected" "" 2>/dev/null || true)"
+  fi
+  dokku_log_info2 "Builder type: ${BUILDER_TYPE:-unknown}"
+
+  # ── Image tag ───────────────────────────────────────────────────────────────
+  local IMAGE_TAG
+  IMAGE_TAG="$(plugn trigger deployed-app-image-tag "$APP" 2>/dev/null || true)"
+  dokku_log_info2 "Image tag: ${IMAGE_TAG:-unknown}"
+
+  # ── Proxy type ──────────────────────────────────────────────────────────────
+  local PROXY_TYPE
+  PROXY_TYPE="$(plugn trigger proxy-type "$APP" 2>/dev/null || true)"
+  dokku_log_info2 "Proxy type: ${PROXY_TYPE:-none}"
+}

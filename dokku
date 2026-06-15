@@ -175,7 +175,7 @@ execute_dokku_cmd() {
     traefik | traefik:*)
       local PLUGIN_NAME=${PLUGIN_NAME/traefik/traefik-vhosts}
       ;;
-    deploy | cleanup | url | urls | report)
+    deploy | deploy-summary | cleanup | url | urls | report)
       local PLUGIN_NAME="00_dokku-standard"
       ;;
   esac
