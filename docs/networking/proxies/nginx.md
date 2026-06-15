@@ -443,6 +443,10 @@ Changing these value globally or on a per-app basis will require rebuilding the 
 | hsts-include-subdomains   | `true`                                | boolean | Forces the browser to apply the HSTS policy to all app subdomains                   |
 | hsts-max-age              | `15724800`                            | integer | Time in seconds to cache HSTS configuration                                         |
 | hsts-preload              | `false`                               | boolean | Tells the browser to include the domain in their HSTS preload lists                 |
+| security-headers          | `false`                               | boolean | When `true`, emits a default set of security response headers on all responses      |
+| referrer-policy           | `strict-origin-when-cross-origin`     | string  | Value for the `Referrer-Policy` header (emitted only when `security-headers` is `true`; empty value omits it) |
+| x-content-type-options    | `nosniff`                             | string  | Value for the `X-Content-Type-Options` header (emitted only when `security-headers` is `true`; empty value omits it) |
+| x-frame-options           | `SAMEORIGIN`                          | string  | Value for the `X-Frame-Options` header (emitted only when `security-headers` is `true`; empty value omits it) |
 | keepalive-timeout         | `75s`                                 | string  | Timeout (with units) during which a keep-alive client connection will stay open on the server side |
 | lingering-timeout         | `5s`                                  | string  | Timeout (with units) is the maximum waiting time for more client data to arrive     |
 | nginx-conf-sigil-path     | `nginx.conf.sigil`                    | string  | Path in the repository to the `nginx.conf.sigil` file                               |
@@ -487,6 +491,40 @@ Properties:
 - `hsts-preload`
 
 If SSL certificates are present, HSTS will be automatically enabled.
+
+#### Security headers
+
+The proxy can emit a set of common HTTP security response headers. This is **disabled by default**; opt an app (or the global scope) in via the `security-headers` master toggle:
+
+```shell
+dokku nginx:set node-js-app security-headers true
+```
+
+Properties:
+
+- `security-headers`
+- `referrer-policy`
+- `x-content-type-options`
+- `x-frame-options`
+
+When enabled, each header is emitted with a sensible default unless overridden:
+
+- `x-frame-options` → `SAMEORIGIN`
+- `x-content-type-options` → `nosniff`
+- `referrer-policy` → `strict-origin-when-cross-origin`
+
+Setting an individual value to an empty string omits that header while leaving the others in place. Unlike HSTS, these headers are emitted on both HTTP and HTTPS responses.
+
+```shell
+# override a single header value
+dokku nginx:set node-js-app x-frame-options DENY
+
+# omit a header entirely (leave the others intact)
+dokku nginx:set node-js-app x-content-type-options ""
+
+# disable all security headers again
+dokku nginx:set node-js-app security-headers false
+```
 
 #### Running behind another proxy — configuring `X-Forwarded-*` headers
 
@@ -654,12 +692,16 @@ All nginx-vhosts properties are settable at both the app and global scope.
 | `proxy-keepalive` | app + global | none | `--nginx-proxy-keepalive`, `--nginx-global-proxy-keepalive`, `--nginx-computed-proxy-keepalive` | Number of idle keep-alive connections to upstream servers held open per worker |
 | `proxy-read-timeout` | app + global | `60s` | `--nginx-proxy-read-timeout`, `--nginx-global-proxy-read-timeout`, `--nginx-computed-proxy-read-timeout` | Time to read a response from the upstream |
 | `proxy-send-timeout` | app + global | `60s` | `--nginx-proxy-send-timeout`, `--nginx-global-proxy-send-timeout`, `--nginx-computed-proxy-send-timeout` | Time to transmit a request to the upstream |
+| `referrer-policy` | app + global | `strict-origin-when-cross-origin` | `--nginx-referrer-policy`, `--nginx-global-referrer-policy`, `--nginx-computed-referrer-policy` | Value for the `Referrer-Policy` header; emitted only when `security-headers` is `true` |
+| `security-headers` | app + global | `false` | `--nginx-security-headers`, `--nginx-global-security-headers`, `--nginx-computed-security-headers` | When `true`, renders the security-headers include with the configured header values |
 | `send-timeout` | app + global | `60s` | `--nginx-send-timeout`, `--nginx-global-send-timeout`, `--nginx-computed-send-timeout` | Time between two successive write operations to the client |
 | `underscore-in-headers` | app + global | `off` | `--nginx-underscore-in-headers`, `--nginx-global-underscore-in-headers`, `--nginx-computed-underscore-in-headers` | Whether to allow underscores in client request header field names |
+| `x-content-type-options` | app + global | `nosniff` | `--nginx-x-content-type-options`, `--nginx-global-x-content-type-options`, `--nginx-computed-x-content-type-options` | Value for the `X-Content-Type-Options` header; emitted only when `security-headers` is `true` |
 | `x-forwarded-for-value` | app + global | `$remote_addr` | `--nginx-x-forwarded-for-value`, `--nginx-global-x-forwarded-for-value`, `--nginx-computed-x-forwarded-for-value` | Value used for the `X-Forwarded-For` header |
 | `x-forwarded-port-value` | app + global | `$server_port` | `--nginx-x-forwarded-port-value`, `--nginx-global-x-forwarded-port-value`, `--nginx-computed-x-forwarded-port-value` | Value used for the `X-Forwarded-Port` header |
 | `x-forwarded-proto-value` | app + global | `$scheme` | `--nginx-x-forwarded-proto-value`, `--nginx-global-x-forwarded-proto-value`, `--nginx-computed-x-forwarded-proto-value` | Value used for the `X-Forwarded-Proto` header |
 | `x-forwarded-ssl` | app + global | none | `--nginx-x-forwarded-ssl`, `--nginx-global-x-forwarded-ssl`, `--nginx-computed-x-forwarded-ssl` | Value used for the `X-Forwarded-Ssl` header (e.g. `on`/`off`) |
+| `x-frame-options` | app + global | `SAMEORIGIN` | `--nginx-x-frame-options`, `--nginx-global-x-frame-options`, `--nginx-computed-x-frame-options` | Value for the `X-Frame-Options` header; emitted only when `security-headers` is `true` |
 
 ### Read-only flags
 

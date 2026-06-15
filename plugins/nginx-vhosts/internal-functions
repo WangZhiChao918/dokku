@@ -253,6 +253,66 @@ fn-nginx-global-hsts() {
   fn-get-property --app "$APP" --global "hsts"
 }
 
+fn-nginx-referrer-policy() {
+  declare APP="$1"
+  fn-get-property --app "$APP" "referrer-policy"
+}
+
+fn-nginx-computed-referrer-policy() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --computed "referrer-policy"
+}
+
+fn-nginx-global-referrer-policy() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --global "referrer-policy"
+}
+
+fn-nginx-security-headers() {
+  declare APP="$1"
+  fn-get-property --app "$APP" "security-headers"
+}
+
+fn-nginx-computed-security-headers() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --computed "security-headers"
+}
+
+fn-nginx-global-security-headers() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --global "security-headers"
+}
+
+fn-nginx-x-content-type-options() {
+  declare APP="$1"
+  fn-get-property --app "$APP" "x-content-type-options"
+}
+
+fn-nginx-computed-x-content-type-options() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --computed "x-content-type-options"
+}
+
+fn-nginx-global-x-content-type-options() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --global "x-content-type-options"
+}
+
+fn-nginx-x-frame-options() {
+  declare APP="$1"
+  fn-get-property --app "$APP" "x-frame-options"
+}
+
+fn-nginx-computed-x-frame-options() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --computed "x-frame-options"
+}
+
+fn-nginx-global-x-frame-options() {
+  declare APP="$1"
+  fn-get-property --app "$APP" --global "x-frame-options"
+}
+
 fn-nginx-vhosts-last-visited-at() {
   declare APP="$1"
   local LOG_PATH=$(fn-nginx-access-log-path "$APP")
@@ -674,6 +734,32 @@ fn-nginx-vhosts-manage-hsts() {
 
   mkdir -p "$DOKKU_ROOT/$APP/nginx.conf.d"
   sigil -f "$HSTS_TEMPLATE" HSTS_HEADERS="$HSTS_HEADERS" | cat -s >"$NGINX_HSTS_CONF"
+}
+
+fn-nginx-vhosts-manage-security-headers() {
+  declare APP="$1"
+  local SECURITY_HEADERS="$(fn-nginx-computed-security-headers "$APP")"
+  local X_FRAME_OPTIONS="$(fn-nginx-computed-x-frame-options "$APP")"
+  local X_CONTENT_TYPE_OPTIONS="$(fn-nginx-computed-x-content-type-options "$APP")"
+  local REFERRER_POLICY="$(fn-nginx-computed-referrer-policy "$APP")"
+  local NGINX_SECURITY_HEADERS_CONF="$DOKKU_ROOT/$APP/nginx.conf.d/security-headers.conf"
+  local SECURITY_HEADERS_TEMPLATE="$PLUGIN_AVAILABLE_PATH/nginx-vhosts/templates/security-headers.conf.sigil"
+  local NGINX_TEMPLATE_SOURCE="built-in"
+
+  CUSTOM_SECURITY_HEADERS_TEMPLATE="$(plugn trigger nginx-app-template-source "$APP" "security-headers-config")"
+  if [[ -n "$CUSTOM_SECURITY_HEADERS_TEMPLATE" ]]; then
+    NGINX_TEMPLATE_SOURCE="plugin-supplied"
+    SECURITY_HEADERS_TEMPLATE="$CUSTOM_SECURITY_HEADERS_TEMPLATE"
+  fi
+
+  if [[ "$SECURITY_HEADERS" != "true" ]]; then
+    rm -rf "$NGINX_SECURITY_HEADERS_CONF"
+    return
+  fi
+
+  dokku_log_verbose_quiet "Enabling security headers (using $NGINX_TEMPLATE_SOURCE template)"
+  mkdir -p "$DOKKU_ROOT/$APP/nginx.conf.d"
+  sigil -f "$SECURITY_HEADERS_TEMPLATE" X_FRAME_OPTIONS="$X_FRAME_OPTIONS" X_CONTENT_TYPE_OPTIONS="$X_CONTENT_TYPE_OPTIONS" REFERRER_POLICY="$REFERRER_POLICY" | cat -s >"$NGINX_SECURITY_HEADERS_CONF"
 }
 
 fn-nginx-vhosts-uses-openresty() {

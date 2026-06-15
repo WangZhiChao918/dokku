@@ -1,0 +1,3 @@
+{{ if $.X_FRAME_OPTIONS }}add_header X-Frame-Options "{{ $.X_FRAME_OPTIONS }}" always;{{ end }}
+{{ if $.X_CONTENT_TYPE_OPTIONS }}add_header X-Content-Type-Options "{{ $.X_CONTENT_TYPE_OPTIONS }}" always;{{ end }}
+{{ if $.REFERRER_POLICY }}add_header Referrer-Policy "{{ $.REFERRER_POLICY }}" always;{{ end }}

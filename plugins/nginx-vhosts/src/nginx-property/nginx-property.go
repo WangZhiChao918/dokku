@@ -61,6 +61,14 @@ func appValue(appName string, property string) string {
 		value = nginx_vhosts.AppHSTSPreload(appName)
 	case "hsts":
 		value = nginx_vhosts.AppHSTS(appName)
+	case "referrer-policy":
+		value = nginx_vhosts.AppReferrerPolicy(appName)
+	case "security-headers":
+		value = nginx_vhosts.AppSecurityHeaders(appName)
+	case "x-content-type-options":
+		value = nginx_vhosts.AppXContentTypeOptions(appName)
+	case "x-frame-options":
+		value = nginx_vhosts.AppXFrameOptions(appName)
 	case "keepalive-timeout":
 		value = nginx_vhosts.AppKeepaliveTimeout(appName)
 	case "lingering-timeout":
@@ -131,6 +139,14 @@ func computedValue(appName string, property string) string {
 		value = nginx_vhosts.ComputedHSTSPreload(appName)
 	case "hsts":
 		value = nginx_vhosts.ComputedHSTS(appName)
+	case "referrer-policy":
+		value = nginx_vhosts.ComputedReferrerPolicy(appName)
+	case "security-headers":
+		value = nginx_vhosts.ComputedSecurityHeaders(appName)
+	case "x-content-type-options":
+		value = nginx_vhosts.ComputedXContentTypeOptions(appName)
+	case "x-frame-options":
+		value = nginx_vhosts.ComputedXFrameOptions(appName)
 	case "keepalive-timeout":
 		value = nginx_vhosts.ComputedKeepaliveTimeout(appName)
 	case "lingering-timeout":
@@ -201,6 +217,14 @@ func globalValue(appName string, property string) string {
 		value = nginx_vhosts.GlobalHSTSPreload()
 	case "hsts":
 		value = nginx_vhosts.GlobalHSTS()
+	case "referrer-policy":
+		value = nginx_vhosts.GlobalReferrerPolicy()
+	case "security-headers":
+		value = nginx_vhosts.GlobalSecurityHeaders()
+	case "x-content-type-options":
+		value = nginx_vhosts.GlobalXContentTypeOptions()
+	case "x-frame-options":
+		value = nginx_vhosts.GlobalXFrameOptions()
 	case "keepalive-timeout":
 		value = nginx_vhosts.GlobalKeepaliveTimeout()
 	case "lingering-timeout":

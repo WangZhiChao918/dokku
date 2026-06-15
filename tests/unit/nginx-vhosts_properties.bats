@@ -107,3 +107,28 @@ assert_nginx_property_set_get() {
   assert_nginx_property_set_get "nginx-conf-sigil-path" "custom.sigil" "global.sigil"
   assert_nginx_property_set_get "nginx-service-command" "/usr/sbin/nginx-app" "/usr/sbin/nginx-global"
 }
+
+@test "(nginx:report) security headers properties raw/global/computed" {
+  assert_nginx_property_set_get "security-headers" "true" "false"
+  assert_nginx_property_set_get "x-frame-options" "DENY" "SAMEORIGIN"
+  assert_nginx_property_set_get "x-content-type-options" "nosniff" "nosniff"
+  assert_nginx_property_set_get "referrer-policy" "no-referrer" "strict-origin-when-cross-origin"
+}
+
+@test "(nginx security-headers template) renders add_header lines and omits empties" {
+  run /bin/bash -c "sigil -f $PLUGIN_AVAILABLE_PATH/nginx-vhosts/templates/security-headers.conf.sigil X_FRAME_OPTIONS=DENY X_CONTENT_TYPE_OPTIONS=nosniff REFERRER_POLICY=no-referrer | cat -s"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output_contains 'add_header X-Frame-Options "DENY" always;'
+  assert_output_contains 'add_header X-Content-Type-Options "nosniff" always;'
+  assert_output_contains 'add_header Referrer-Policy "no-referrer" always;'
+
+  run /bin/bash -c "sigil -f $PLUGIN_AVAILABLE_PATH/nginx-vhosts/templates/security-headers.conf.sigil X_FRAME_OPTIONS= X_CONTENT_TYPE_OPTIONS=nosniff REFERRER_POLICY= | cat -s"
+  echo "output: $output"
+  echo "status: $status"
+  assert_success
+  assert_output_contains 'add_header X-Content-Type-Options "nosniff" always;'
+  assert_output_not_contains 'X-Frame-Options'
+  assert_output_not_contains 'Referrer-Policy'
+}

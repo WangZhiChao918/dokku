@@ -272,6 +272,90 @@ func GlobalHSTS() string {
 	return common.PropertyGet("nginx", "--global", "hsts")
 }
 
+func AppReferrerPolicy(appName string) string {
+	return common.PropertyGet("nginx", appName, "referrer-policy")
+}
+
+func ComputedReferrerPolicy(appName string) string {
+	appValue := AppReferrerPolicy(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	value := GlobalReferrerPolicy()
+	if value == "" {
+		value = "strict-origin-when-cross-origin"
+	}
+	return value
+}
+
+func GlobalReferrerPolicy() string {
+	return common.PropertyGet("nginx", "--global", "referrer-policy")
+}
+
+func AppSecurityHeaders(appName string) string {
+	return common.PropertyGet("nginx", appName, "security-headers")
+}
+
+func ComputedSecurityHeaders(appName string) string {
+	appValue := AppSecurityHeaders(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	value := GlobalSecurityHeaders()
+	if value == "" {
+		value = "false"
+	}
+	return value
+}
+
+func GlobalSecurityHeaders() string {
+	return common.PropertyGet("nginx", "--global", "security-headers")
+}
+
+func AppXContentTypeOptions(appName string) string {
+	return common.PropertyGet("nginx", appName, "x-content-type-options")
+}
+
+func ComputedXContentTypeOptions(appName string) string {
+	appValue := AppXContentTypeOptions(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	value := GlobalXContentTypeOptions()
+	if value == "" {
+		value = "nosniff"
+	}
+	return value
+}
+
+func GlobalXContentTypeOptions() string {
+	return common.PropertyGet("nginx", "--global", "x-content-type-options")
+}
+
+func AppXFrameOptions(appName string) string {
+	return common.PropertyGet("nginx", appName, "x-frame-options")
+}
+
+func ComputedXFrameOptions(appName string) string {
+	appValue := AppXFrameOptions(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	value := GlobalXFrameOptions()
+	if value == "" {
+		value = "SAMEORIGIN"
+	}
+	return value
+}
+
+func GlobalXFrameOptions() string {
+	return common.PropertyGet("nginx", "--global", "x-frame-options")
+}
+
 func AppNginxConfSigilPath(appName string) string {
 	return common.PropertyGet("nginx", appName, "nginx-conf-sigil-path")
 }

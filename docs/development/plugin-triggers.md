@@ -1315,7 +1315,7 @@ set -eo pipefail; [[ $DOKKU_TRACE ]] && set -x
 - Description: Return the path to a `sigil` template that should be used to generate a given nginx configuration file.
 - Invoked by: `nginx-vhosts#build-config`
 - Arguments: `$APP $TEMPLATE_TYPE`
-    - The `TEMPLATE_TYPE` argument can be one of: `[app-config, hsts-config, validate-config]`
+    - The `TEMPLATE_TYPE` argument can be one of: `[app-config, hsts-config, security-headers-config, validate-config]`
 - Example:
 
 ```shell
@@ -1331,6 +1331,8 @@ case "$TEMPLATE_TYPE" in
     echo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/app.conf.sigil";;
   hsts-config)
     echo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hsts.conf.sigil";;
+  security-headers-config)
+    echo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/security-headers.conf.sigil";;
   validate-config)
     echo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/validate.conf.sigil";;
   *)
