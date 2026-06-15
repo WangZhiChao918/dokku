@@ -456,6 +456,7 @@ Changing these value globally or on a per-app basis will require rebuilding the 
 | proxy-read-timeout        | `60s`                                 | string  | Timeout (with units) for reading response from your backend server                  |
 | proxy-send-timeout        | `60s`                                 | string  | Timeout (with units) for transmitting a request to your backend server              |
 | send-timeout              | `60s`                                 | string  | Timeout (with units) for transmitting a response to your the client                 |
+| spa-fallback              | `false`                               | boolean | When `true`, serves `/index.html` from the app on upstream 404s so SPA deep links resolve |
 | underscore-in-headers     | `off`                                 | string  | Enables or disables the use of underscores in client request header fields.         |
 | x-forwarded-for-value     | `$remote_addr`                        | string  | Used for specifying the header value to set for the `X-Forwarded-For` header        |
 | x-forwarded-port-value    | `$server_port`                        | string  | Used for specifying the header value to set for the `X-Forwarded-Port` header       |
@@ -591,6 +592,38 @@ This property is commonly used to increase the max file upload size.
 
 Changing this value when using the PHP buildpack (or any other buildpack that uses an intermediary server) will require changing the value in the server config shipped with that buildpack. Consult your buildpack documentation for further details.
 
+#### Enabling SPA fallback for single-page apps
+
+Single-page apps (React, Vue, Svelte, etc.) handle routing on the client, so a hard
+refresh or a direct visit to a deep link such as `/users/42` is sent to the app, which
+usually has no matching server-side route and returns a `404`. Enabling `spa-fallback`
+makes nginx intercept upstream `404` responses for the proxied location and re-serve
+`/index.html` from the same app, allowing the client-side router to resolve the route.
+
+```
+dokku nginx:set node-js-app spa-fallback true
+```
+
+The property can also be set globally:
+
+```
+dokku nginx:set --global spa-fallback true
+```
+
+Unset the property to restore the default (`false`):
+
+```
+dokku nginx:set node-js-app spa-fallback
+```
+
+After changing the value, rebuild the nginx config with `dokku proxy:build-config`.
+
+> [!NOTE]
+> The fallback only applies to HTTP/HTTPS proxied vhosts; `grpc`/`grpcs` upstreams are
+> unaffected. The app must serve `/index.html` for the fallback to succeed. Because this
+> enables `proxy_intercept_errors`, other upstream error responses (such as `5xx`) in the
+> proxied location are also served through Dokku's built-in error pages.
+
 ## Other
 
 ### Domains plugin
@@ -655,6 +688,7 @@ All nginx-vhosts properties are settable at both the app and global scope.
 | `proxy-read-timeout` | app + global | `60s` | `--nginx-proxy-read-timeout`, `--nginx-global-proxy-read-timeout`, `--nginx-computed-proxy-read-timeout` | Time to read a response from the upstream |
 | `proxy-send-timeout` | app + global | `60s` | `--nginx-proxy-send-timeout`, `--nginx-global-proxy-send-timeout`, `--nginx-computed-proxy-send-timeout` | Time to transmit a request to the upstream |
 | `send-timeout` | app + global | `60s` | `--nginx-send-timeout`, `--nginx-global-send-timeout`, `--nginx-computed-send-timeout` | Time between two successive write operations to the client |
+| `spa-fallback` | app + global | `false` | `--nginx-spa-fallback`, `--nginx-global-spa-fallback`, `--nginx-computed-spa-fallback` | When `true`, intercepts upstream 404s and serves `/index.html` so client-side routed SPAs work on deep links |
 | `underscore-in-headers` | app + global | `off` | `--nginx-underscore-in-headers`, `--nginx-global-underscore-in-headers`, `--nginx-computed-underscore-in-headers` | Whether to allow underscores in client request header field names |
 | `x-forwarded-for-value` | app + global | `$remote_addr` | `--nginx-x-forwarded-for-value`, `--nginx-global-x-forwarded-for-value`, `--nginx-computed-x-forwarded-for-value` | Value used for the `X-Forwarded-For` header |
 | `x-forwarded-port-value` | app + global | `$server_port` | `--nginx-x-forwarded-port-value`, `--nginx-global-x-forwarded-port-value`, `--nginx-computed-x-forwarded-port-value` | Value used for the `X-Forwarded-Port` header |

@@ -41,6 +41,7 @@ func defaultVars() map[string]interface{} {
 		"NGINX_ACCESS_LOG_FORMAT":      "",
 		"NGINX_ERROR_LOG_PATH":         "/var/log/nginx/app-error.log",
 		"NGINX_UNDERSCORE_IN_HEADERS":  "off",
+		"NGINX_SPA_FALLBACK":           "false",
 		"CLIENT_BODY_TIMEOUT":          "60s",
 		"CLIENT_HEADER_TIMEOUT":        "60s",
 		"CLIENT_MAX_BODY_SIZE":         "1m",
@@ -288,4 +289,53 @@ func TestTemplate_NginxConfDIncludeAlways(t *testing.T) {
 			mustContain(t, out, "include /home/dokku/app/nginx.conf.d/*.conf;")
 		})
 	}
+}
+
+func TestTemplate_SpaFallbackDisabledByDefault(t *testing.T) {
+	out := renderTemplate(t, defaultVars())
+	mustNotContain(t, out, "proxy_intercept_errors")
+	mustNotContain(t, out, "@spa_fallback")
+}
+
+func TestTemplate_SpaFallbackEnabledHTTP(t *testing.T) {
+	v := defaultVars()
+	v["NGINX_SPA_FALLBACK"] = "true"
+	out := renderTemplate(t, v)
+	mustContain(t, out, "proxy_intercept_errors on;")
+	mustContain(t, out, "error_page 404 = @spa_fallback;")
+	mustContain(t, out, "location @spa_fallback {")
+	mustContain(t, out, "http://app-5000/index.html;")
+}
+
+func TestTemplate_SpaFallbackEnabledHTTPS(t *testing.T) {
+	v := defaultVars()
+	v["NGINX_SPA_FALLBACK"] = "true"
+	v["PROXY_PORT_MAP"] = "https:443:5000"
+	v["SSL_INUSE"] = "true"
+	v["SSL_SERVER_NAME"] = "app.example.com"
+	out := renderTemplate(t, v)
+	mustContain(t, out, "proxy_intercept_errors on;")
+	mustContain(t, out, "location @spa_fallback {")
+	mustContain(t, out, "http://app-5000/index.html;")
+}
+
+func TestTemplate_SpaFallbackNotEmittedForGRPC(t *testing.T) {
+	v := defaultVars()
+	v["NGINX_SPA_FALLBACK"] = "true"
+	v["PROXY_PORT_MAP"] = "grpc:50051:50051"
+	v["PROXY_UPSTREAM_PORTS"] = "50051"
+	out := renderTemplate(t, v)
+	mustContain(t, out, "grpc_pass  grpc://app-50051;")
+	mustNotContain(t, out, "@spa_fallback")
+	mustNotContain(t, out, "proxy_intercept_errors")
+}
+
+func TestTemplate_SpaFallbackNotEmittedWithoutListeners(t *testing.T) {
+	v := defaultVars()
+	v["NGINX_SPA_FALLBACK"] = "true"
+	v["DOKKU_APP_WEB_LISTENERS"] = ""
+	out := renderTemplate(t, v)
+	mustContain(t, out, "return 502;")
+	mustNotContain(t, out, "@spa_fallback")
+	mustNotContain(t, out, "proxy_intercept_errors")
 }

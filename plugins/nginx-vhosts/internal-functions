@@ -530,6 +530,27 @@ fn-nginx-global-proxy-keepalive() {
   fn-get-property --app "$APP" --global "proxy-keepalive"
 }
 
+fn-nginx-spa-fallback() {
+  declare desc="get the configured spa-fallback value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" "spa-fallback"
+}
+
+fn-nginx-computed-spa-fallback() {
+  declare desc="get the computed spa-fallback value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --computed "spa-fallback"
+}
+
+fn-nginx-global-spa-fallback() {
+  declare desc="get the global spa-fallback value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --global "spa-fallback"
+}
+
 fn-nginx-underscore-in-headers() {
   declare desc="get the configured underscore in headers value"
   declare APP="$1"

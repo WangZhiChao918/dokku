@@ -299,6 +299,7 @@ fn-nginx-vhosts-render-template() {
   local PROXY_X_FORWARDED_PORT="$(fn-nginx-computed-x-forwarded-port-value "$APP")"
   local PROXY_X_FORWARDED_PROTO="$(fn-nginx-computed-x-forwarded-proto-value "$APP")"
   local PROXY_X_FORWARDED_SSL="$(fn-nginx-computed-x-forwarded-ssl "$APP")"
+  local NGINX_SPA_FALLBACK="$(fn-nginx-computed-spa-fallback "$APP")"
 
   local IS_DEPLOYED_WITH_LISTENERS=false
   if [[ -n "$DOKKU_APP_LISTENERS" ]] && (is_deployed "$APP"); then
@@ -344,6 +345,7 @@ fn-nginx-vhosts-render-template() {
     PROXY_BUSY_BUFFERS_SIZE="$PROXY_BUSY_BUFFERS_SIZE"
     PROXY_KEEPALIVE="$PROXY_KEEPALIVE"
     NGINX_UNDERSCORE_IN_HEADERS="$NGINX_UNDERSCORE_IN_HEADERS"
+    NGINX_SPA_FALLBACK="$NGINX_SPA_FALLBACK"
     # Deprecated: Remove this after a few versions
     NGINX_PORT="$PROXY_PORT" NGINX_SSL_PORT="$PROXY_SSL_PORT"
     PROXY_PORT="$PROXY_PORT" PROXY_SSL_PORT="$PROXY_SSL_PORT"

@@ -520,6 +520,27 @@ func GlobalSendTimeout() string {
 	return common.PropertyGet("nginx", "--global", "send-timeout")
 }
 
+func AppSpaFallback(appName string) string {
+	return common.PropertyGet("nginx", appName, "spa-fallback")
+}
+
+func ComputedSpaFallback(appName string) string {
+	appValue := AppSpaFallback(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	value := GlobalSpaFallback()
+	if value == "" {
+		value = "false"
+	}
+	return value
+}
+
+func GlobalSpaFallback() string {
+	return common.PropertyGet("nginx", "--global", "spa-fallback")
+}
+
 func AppUnderscoreInHeaders(appName string) string {
 	return common.PropertyGet("nginx", appName, "underscore-in-headers")
 }

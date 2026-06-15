@@ -87,6 +87,8 @@ func appValue(appName string, property string) string {
 		value = nginx_vhosts.AppProxyKeepalive(appName)
 	case "send-timeout":
 		value = nginx_vhosts.AppSendTimeout(appName)
+	case "spa-fallback":
+		value = nginx_vhosts.AppSpaFallback(appName)
 	case "underscore-in-headers":
 		value = nginx_vhosts.AppUnderscoreInHeaders(appName)
 	case "x-forwarded-for-value":
@@ -157,6 +159,8 @@ func computedValue(appName string, property string) string {
 		value = nginx_vhosts.ComputedProxyKeepalive(appName)
 	case "send-timeout":
 		value = nginx_vhosts.ComputedSendTimeout(appName)
+	case "spa-fallback":
+		value = nginx_vhosts.ComputedSpaFallback(appName)
 	case "underscore-in-headers":
 		value = nginx_vhosts.ComputedUnderscoreInHeaders(appName)
 	case "x-forwarded-for-value":
@@ -227,6 +231,8 @@ func globalValue(appName string, property string) string {
 		value = nginx_vhosts.GlobalProxyKeepalive()
 	case "send-timeout":
 		value = nginx_vhosts.GlobalSendTimeout()
+	case "spa-fallback":
+		value = nginx_vhosts.GlobalSpaFallback()
 	case "underscore-in-headers":
 		value = nginx_vhosts.GlobalUnderscoreInHeaders()
 	case "x-forwarded-for-value":
