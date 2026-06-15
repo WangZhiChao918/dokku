@@ -118,6 +118,26 @@ trigger-scheduler-docker-local-check-deploy() {
   }
   trap "checks_check_deploy_cleanup $APP $DOKKU_APP_CONTAINER_TYPE $DOKKU_APP_CONTAINER_ID $CONTAINER_INDEX $TMP_APP_JSON_OUTPUT" RETURN INT TERM EXIT
 
+  # static-site preset: when enabled, inject a simple HTTP path healthcheck for the web
+  # process type so static frontends only need to confirm a path returns a healthy (2xx)
+  # response. Only applied when no healthcheck is already defined for web (so user-provided
+  # app.json or CHECKS-file healthchecks always win). Off by default => no behavior change.
+  local DOKKU_CHECKS_STATIC_SITE_ENABLED="$(fn-plugin-property-get-default "checks" "$APP" "static-site-enabled" "false")"
+  if [[ "$DOKKU_CHECKS_STATIC_SITE_ENABLED" == "true" ]] && [[ "$DOKKU_APP_CONTAINER_TYPE" == "web" ]]; then
+    local DOKKU_CHECKS_STATIC_SITE_EXISTING="$(jq -r '(.healthchecks.web // []) | length' "$TMP_APP_JSON_OUTPUT" 2>/dev/null || echo 0)"
+    if [[ "$DOKKU_CHECKS_STATIC_SITE_EXISTING" == "0" ]]; then
+      local DOKKU_CHECKS_STATIC_SITE_PATH="$(fn-plugin-property-get-default "checks" "$APP" "static-site-path" "/")"
+      local DOKKU_CHECKS_STATIC_SITE_TIMEOUT="$(fn-plugin-property-get-default "checks" "$APP" "static-site-timeout" "5")"
+      content="$(jq \
+        --arg path "$DOKKU_CHECKS_STATIC_SITE_PATH" \
+        --argjson timeout "$DOKKU_CHECKS_STATIC_SITE_TIMEOUT" \
+        '.healthchecks.web = ((.healthchecks.web // []) + [{name: "static-site check", path: $path, timeout: $timeout}])' \
+        "$TMP_APP_JSON_OUTPUT")"
+      echo "$content" >"$TMP_APP_JSON_OUTPUT"
+      dokku_log_info2_quiet "Applying static-site healthcheck (path=$DOKKU_CHECKS_STATIC_SITE_PATH timeout=$DOKKU_CHECKS_STATIC_SITE_TIMEOUT)"
+    fi
+  fi
+
   local DOKKU_DEFAULT_CHECKS_WAIT="$(fn-plugin-property-get-default "checks" "--global" "default-wait" "10")"
   content="$(docker-container-healthchecker add "$DOKKU_APP_CONTAINER_TYPE" --app-json "$TMP_APP_JSON_OUTPUT" --if-empty --pretty --uptime "$DOKKU_DEFAULT_CHECKS_WAIT")"
   echo "$content" >"$TMP_APP_JSON_OUTPUT"
