@@ -20,6 +20,7 @@ a chance of keeping on top of things.
 - [Reporting Issues](#reporting-other-issues)
 - [Contributing](#contributing)
     - [Making Changes](#making-changes)
+    - [Previewing the documentation locally](#previewing-the-documentation-locally)
     - [Which branch to base the work](#which-branch-to-base-the-work)
     - [Submitting Changes](#submitting-changes)
     - [When will my change be merged?](#when-will-my-change-be-merged)
@@ -94,6 +95,20 @@ need to do
   mixed into the PR.
     - **Git tip**: If your PR no longer merges cleanly, use `rebase master` in your
     feature branch to update your pull request rather than `merge master`.
+
+### Previewing the documentation locally
+
+The documentation site is built with MkDocs and runs in Docker. To build the
+image and start a live-reloading preview in a single step, run:
+
+    make docs-preview
+
+Then open <http://localhost:3487> in your browser. The preview reloads
+automatically as you edit files under `docs/`. Press Ctrl+C to stop it. This
+requires Docker to be installed and running.
+
+To confirm the documentation build targets are wired up correctly without
+Docker, run `bash contrib/docs-preview-check`.
 
 ### Which branch to base the work
 

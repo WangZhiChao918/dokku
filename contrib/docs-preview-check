@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+# Verifies that the documentation Make targets resolve to their expected
+# commands. Uses `make -n` (dry run) so nothing is actually built or served and
+# the working tree stays clean -- no Docker daemon is required. This guards
+# against a Makefile edit breaking the existing docs build or the new
+# `docs-preview` convenience target.
+
+readonly ROOT_DIR="$(cd "$(dirname "$(dirname "${BASH_SOURCE[0]}")")" && pwd)"
+
+check() {
+  declare target="$1" expected="$2"
+  echo "----> Checking 'make $target' resolves to: $expected"
+  if ! output="$(make -n "$target" 2>&1)"; then
+    echo " !    'make $target' failed to resolve:"
+    echo "$output"
+    exit 1
+  fi
+  if ! grep -qF -- "$expected" <<<"$output"; then
+    echo " !    expected command not found for 'make $target':"
+    echo " !      $expected"
+    echo "      got:"
+    echo "$output"
+    exit 1
+  fi
+}
+
+main() {
+  cd "$ROOT_DIR"
+
+  # Existing docs build targets must still resolve to their docker commands.
+  check docs-build-image "docker build -f docs/_build/Dockerfile"
+  check docs-build "app/mkdocs build"
+  check docs-serve "app/mkdocs serve"
+
+  # The docs-preview target must build the image and then serve.
+  check docs-preview "docker build -f docs/_build/Dockerfile"
+  check docs-preview "app/mkdocs serve"
+
+  echo "====> All docs targets resolve correctly"
+}
+
+main "$@"

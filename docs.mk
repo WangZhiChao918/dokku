@@ -17,3 +17,9 @@ docs-deps:
 .PHONY: docs-enter
 docs-enter:
 	docker exec -it docs-serve bash
+
+.PHONY: docs-preview
+docs-preview: docs-build-image
+	@echo "----> Documentation preview will be available at http://localhost:3487"
+	@echo "      Press Ctrl+C to stop the preview server"
+	@$(MAKE) --no-print-directory docs-serve
