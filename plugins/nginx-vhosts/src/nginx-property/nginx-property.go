@@ -97,6 +97,8 @@ func appValue(appName string, property string) string {
 		value = nginx_vhosts.AppXForwardedProtoValue(appName)
 	case "x-forwarded-ssl":
 		value = nginx_vhosts.AppXForwardedSSL(appName)
+	case "spa-fallback":
+		value = nginx_vhosts.AppSpaFallback(appName)
 	}
 
 	return value
@@ -167,6 +169,8 @@ func computedValue(appName string, property string) string {
 		value = nginx_vhosts.ComputedXForwardedProtoValue(appName)
 	case "x-forwarded-ssl":
 		value = nginx_vhosts.ComputedXForwardedSSL(appName)
+	case "spa-fallback":
+		value = nginx_vhosts.ComputedSpaFallback(appName)
 	}
 
 	return value
@@ -237,6 +241,8 @@ func globalValue(appName string, property string) string {
 		value = nginx_vhosts.GlobalXForwardedProtoValue()
 	case "x-forwarded-ssl":
 		value = nginx_vhosts.GlobalXForwardedSSL()
+	case "spa-fallback":
+		value = nginx_vhosts.GlobalSpaFallback()
 	}
 
 	return value

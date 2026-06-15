@@ -456,6 +456,7 @@ Changing these value globally or on a per-app basis will require rebuilding the 
 | proxy-read-timeout        | `60s`                                 | string  | Timeout (with units) for reading response from your backend server                  |
 | proxy-send-timeout        | `60s`                                 | string  | Timeout (with units) for transmitting a request to your backend server              |
 | send-timeout              | `60s`                                 | string  | Timeout (with units) for transmitting a response to your the client                 |
+| spa-fallback             | `false`                               | boolean | Enables SPA fallback to `index.html` for single-page applications                   |
 | underscore-in-headers     | `off`                                 | string  | Enables or disables the use of underscores in client request header fields.         |
 | x-forwarded-for-value     | `$remote_addr`                        | string  | Used for specifying the header value to set for the `X-Forwarded-For` header        |
 | x-forwarded-port-value    | `$server_port`                        | string  | Used for specifying the header value to set for the `X-Forwarded-Port` header       |
@@ -591,6 +592,40 @@ This property is commonly used to increase the max file upload size.
 
 Changing this value when using the PHP buildpack (or any other buildpack that uses an intermediary server) will require changing the value in the server config shipped with that buildpack. Consult your buildpack documentation for further details.
 
+#### SPA Fallback (Single Page Applications)
+
+Properties:
+
+- `spa-fallback`
+
+Single-page applications (React, Vue, Svelte, Angular, etc.) typically use client-side routing, where the JavaScript application handles URL paths internally. Without special configuration, refreshing a page at a deep route like `/dashboard/settings` results in a 404 error, because nginx attempts to proxy the request to a matching backend route that does not exist.
+
+Enabling `spa-fallback` adds a `try_files $uri $uri/ /index.html;` directive to the nginx `location /` block. This causes nginx to first check if a static file exists at the requested path, and if not, serve `index.html` instead — allowing the client-side router to handle the URL.
+
+```shell
+# enable SPA fallback for a React/Vue/Svelte app
+dokku nginx:set node-js-app spa-fallback true
+
+# rebuild the nginx config
+dokku proxy:build-config node-js-app
+```
+
+To disable:
+
+```shell
+dokku nginx:set node-js-app spa-fallback
+dokku proxy:build-config node-js-app
+```
+
+SPA fallback can also be enabled globally for all apps:
+
+```shell
+dokku nginx:set --global spa-fallback true
+```
+
+> [!NOTE]
+> SPA fallback is only applied when the app has running web listeners. It has no effect on the 502 placeholder page shown for undeployed apps.
+
 ## Other
 
 ### Domains plugin
@@ -655,6 +690,7 @@ All nginx-vhosts properties are settable at both the app and global scope.
 | `proxy-read-timeout` | app + global | `60s` | `--nginx-proxy-read-timeout`, `--nginx-global-proxy-read-timeout`, `--nginx-computed-proxy-read-timeout` | Time to read a response from the upstream |
 | `proxy-send-timeout` | app + global | `60s` | `--nginx-proxy-send-timeout`, `--nginx-global-proxy-send-timeout`, `--nginx-computed-proxy-send-timeout` | Time to transmit a request to the upstream |
 | `send-timeout` | app + global | `60s` | `--nginx-send-timeout`, `--nginx-global-send-timeout`, `--nginx-computed-send-timeout` | Time between two successive write operations to the client |
+| `spa-fallback` | app + global | `false` | `--nginx-spa-fallback`, `--nginx-global-spa-fallback`, `--nginx-computed-spa-fallback` | When `true`, adds `try_files $uri $uri/ /index.html;` to the `location /` block for single-page application routing |
 | `underscore-in-headers` | app + global | `off` | `--nginx-underscore-in-headers`, `--nginx-global-underscore-in-headers`, `--nginx-computed-underscore-in-headers` | Whether to allow underscores in client request header field names |
 | `x-forwarded-for-value` | app + global | `$remote_addr` | `--nginx-x-forwarded-for-value`, `--nginx-global-x-forwarded-for-value`, `--nginx-computed-x-forwarded-for-value` | Value used for the `X-Forwarded-For` header |
 | `x-forwarded-port-value` | app + global | `$server_port` | `--nginx-x-forwarded-port-value`, `--nginx-global-x-forwarded-port-value`, `--nginx-computed-x-forwarded-port-value` | Value used for the `X-Forwarded-Port` header |

@@ -637,3 +637,24 @@ func ComputedProxyKeepalive(appName string) string {
 func GlobalProxyKeepalive() string {
 	return common.PropertyGet("nginx", "--global", "proxy-keepalive")
 }
+
+func AppSpaFallback(appName string) string {
+	return common.PropertyGet("nginx", appName, "spa-fallback")
+}
+
+func ComputedSpaFallback(appName string) string {
+	appValue := AppSpaFallback(appName)
+	if appValue != "" {
+		return appValue
+	}
+
+	value := GlobalSpaFallback()
+	if value == "" {
+		value = "false"
+	}
+	return value
+}
+
+func GlobalSpaFallback() string {
+	return common.PropertyGet("nginx", "--global", "spa-fallback")
+}

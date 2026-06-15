@@ -59,6 +59,7 @@ func defaultVars() map[string]interface{} {
 		"PROXY_X_FORWARDED_PROTO":      "$scheme",
 		"PROXY_X_FORWARDED_SSL":        "",
 		"HTTP2_DIRECTIVE_SUPPORTED":    "true",
+		"SPA_FALLBACK":                 "",
 	}
 }
 
@@ -262,6 +263,24 @@ func TestTemplate_XForwardedSSL(t *testing.T) {
 	v2 := defaultVars()
 	out2 := renderTemplate(t, v2)
 	mustNotContain(t, out2, "X-Forwarded-Ssl")
+}
+
+func TestTemplate_SpaFallbackEnabled(t *testing.T) {
+	v := defaultVars()
+	v["SPA_FALLBACK"] = "true"
+	out := renderTemplate(t, v)
+	mustContain(t, out, "try_files $uri $uri/ /index.html;")
+}
+
+func TestTemplate_SpaFallbackDisabled(t *testing.T) {
+	v := defaultVars()
+	out := renderTemplate(t, v)
+	mustNotContain(t, out, "try_files")
+
+	v2 := defaultVars()
+	v2["SPA_FALLBACK"] = "false"
+	out2 := renderTemplate(t, v2)
+	mustNotContain(t, out2, "try_files")
 }
 
 func TestTemplate_NginxConfDIncludeAlways(t *testing.T) {

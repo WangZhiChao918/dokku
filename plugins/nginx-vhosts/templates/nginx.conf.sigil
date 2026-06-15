@@ -48,6 +48,9 @@ server {
 {{ else }}
   location    / {
 {{ if $.DOKKU_APP_WEB_LISTENERS }}
+{{ if eq $.SPA_FALLBACK "true" }}
+    try_files $uri $uri/ /index.html;
+{{ end }}
 
     gzip on;
     gzip_min_length  1100;

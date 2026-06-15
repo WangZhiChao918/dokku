@@ -291,6 +291,7 @@ fn-nginx-vhosts-render-template() {
   local PROXY_BUFFERS="$(fn-nginx-computed-proxy-buffers "$APP")"
   local PROXY_BUSY_BUFFERS_SIZE="$(fn-nginx-computed-proxy-busy-buffers-size "$APP")"
   local PROXY_KEEPALIVE="$(fn-nginx-computed-proxy-keepalive "$APP")"
+  local SPA_FALLBACK="$(fn-nginx-computed-spa-fallback "$APP")"
 
   local NGINX_BIND_ADDRESS_IP4="$(fn-nginx-computed-bind-address-ipv4 "$APP")"
   local NGINX_BIND_ADDRESS_IP6="$(fn-nginx-computed-bind-address-ipv6 "$APP")"
@@ -343,6 +344,7 @@ fn-nginx-vhosts-render-template() {
     PROXY_BUFFERS="$PROXY_BUFFERS"
     PROXY_BUSY_BUFFERS_SIZE="$PROXY_BUSY_BUFFERS_SIZE"
     PROXY_KEEPALIVE="$PROXY_KEEPALIVE"
+    SPA_FALLBACK="$SPA_FALLBACK"
     NGINX_UNDERSCORE_IN_HEADERS="$NGINX_UNDERSCORE_IN_HEADERS"
     # Deprecated: Remove this after a few versions
     NGINX_PORT="$PROXY_PORT" NGINX_SSL_PORT="$PROXY_SSL_PORT"

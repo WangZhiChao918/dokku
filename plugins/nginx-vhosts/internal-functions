@@ -635,6 +635,27 @@ fn-nginx-global-x-forwarded-ssl() {
   fn-get-property --app "$APP" --global "x-forwarded-ssl"
 }
 
+fn-nginx-spa-fallback() {
+  declare desc="get the configured spa-fallback value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" "spa-fallback"
+}
+
+fn-nginx-computed-spa-fallback() {
+  declare desc="get the computed spa-fallback value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --computed "spa-fallback"
+}
+
+fn-nginx-global-spa-fallback() {
+  declare desc="get the global spa-fallback value"
+  declare APP="$1"
+
+  fn-get-property --app "$APP" --global "spa-fallback"
+}
+
 fn-nginx-vhosts-manage-hsts() {
   declare APP="$1" SSL_ENABLED="$2"
   local HSTS="$(fn-nginx-computed-hsts "$APP")"

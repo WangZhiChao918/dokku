@@ -107,3 +107,7 @@ assert_nginx_property_set_get() {
   assert_nginx_property_set_get "nginx-conf-sigil-path" "custom.sigil" "global.sigil"
   assert_nginx_property_set_get "nginx-service-command" "/usr/sbin/nginx-app" "/usr/sbin/nginx-global"
 }
+
+@test "(nginx:report) spa-fallback property raw/global/computed" {
+  assert_nginx_property_set_get "spa-fallback" "true" "false"
+}
