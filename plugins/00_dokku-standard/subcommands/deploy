@@ -4,4 +4,22 @@ set -eo pipefail
 source "$PLUGIN_CORE_AVAILABLE_PATH/common/functions"
 
 shift 1
-cmd-deploy "$@"
+
+declare DOKKU_DEPLOY_SUMMARY_FLAG=0
+declare -a CMD_ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --summary)
+      DOKKU_DEPLOY_SUMMARY_FLAG=1
+      ;;
+    *)
+      CMD_ARGS+=("$arg")
+      ;;
+  esac
+done
+
+cmd-deploy "${CMD_ARGS[@]}"
+
+if [[ "$DOKKU_DEPLOY_SUMMARY_FLAG" == "1" ]] || fn-deploy-summary-enabled "${CMD_ARGS[0]:-}"; then
+  fn-deploy-summary "${CMD_ARGS[0]:-}" "${CMD_ARGS[1]:-}"
+fi

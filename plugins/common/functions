@@ -655,6 +655,46 @@ cmd-deploy() {
   plugn trigger scheduler-deploy "$DOKKU_SCHEDULER" "$APP" "$IMAGE_TAG" "$PROCESS_TYPE"
 }
 
+fn-deploy-summary-enabled() {
+  declare desc="returns 0 when the post-deploy summary should be printed for an app"
+  declare APP="$1"
+  local enabled="${DOKKU_DEPLOY_SUMMARY:-}"
+
+  if [[ -z "$enabled" ]]; then
+    if ! declare -f -F config_get >/dev/null; then
+      source "$PLUGIN_AVAILABLE_PATH/config/functions"
+    fi
+    enabled="$(config_get "$APP" DOKKU_DEPLOY_SUMMARY 2>/dev/null || true)"
+    [[ -z "$enabled" ]] && enabled="$(config_get --global DOKKU_DEPLOY_SUMMARY 2>/dev/null || true)"
+  fi
+
+  [[ "$enabled" == "1" ]] || [[ "$enabled" == "true" ]]
+}
+
+fn-deploy-summary() {
+  declare desc="prints a post-deploy summary of key deployment attributes"
+  declare APP="$1" IMAGE_TAG="$2" IMAGE_SOURCE_TYPE="$3" SOURCE="$4"
+
+  [[ -z "$IMAGE_TAG" ]] && IMAGE_TAG="$(get_running_image_tag "$APP")"
+  local IMAGE
+  IMAGE="$(get_app_image_name "$APP" "$IMAGE_TAG")"
+  [[ -z "$IMAGE_SOURCE_TYPE" ]] && IMAGE_SOURCE_TYPE="$(get_image_builder_type "$IMAGE" "$APP")"
+  [[ -z "$SOURCE" ]] && SOURCE="deploy"
+
+  local APP_URLS PROXY_PORTS
+  APP_URLS="$(plugn trigger domains-urls "$APP" urls | xargs || true)"
+  [[ -z "$APP_URLS" ]] && APP_URLS="(none)"
+  PROXY_PORTS="$(plugn trigger ports-get "$APP" | cut -d: -f2 | xargs || true)"
+  [[ -z "$PROXY_PORTS" ]] && PROXY_PORTS="(none)"
+
+  dokku_log_info2_quiet "Deployment summary for $APP:"
+  dokku_log_verbose_quiet "App URL:       $APP_URLS"
+  dokku_log_verbose_quiet "Deploy source: $SOURCE"
+  dokku_log_verbose_quiet "Builder type:  $IMAGE_SOURCE_TYPE"
+  dokku_log_verbose_quiet "Image tag:     $IMAGE_TAG"
+  dokku_log_verbose_quiet "Proxy port:    $PROXY_PORTS"
+}
+
 release_and_deploy() {
   declare desc="main function for releasing and deploying an app"
   source "$PLUGIN_AVAILABLE_PATH/config/functions"
@@ -689,6 +729,10 @@ release_and_deploy() {
       if [[ "$exit_code" -eq 0 ]]; then
         dokku_log_info2 "Application deployed:"
         plugn trigger domains-urls "$APP" urls | sed "s/^/       /"
+
+        if fn-deploy-summary-enabled "$APP"; then
+          fn-deploy-summary "$APP" "$IMAGE_TAG" "$IMAGE_SOURCE_TYPE" "$SOURCE"
+        fi
       fi
     elif [[ "$exit_code" -eq 0 ]]; then
       dokku_log_info1 "Skipping deployment"
